@@ -2,6 +2,11 @@
 
 All notable changes to `exec-iq-skill` will be documented in this file.
 
+## [2.4.0] - 2026-12-17
+
+### Added
+- Dedicated **Model-Specific Optimizations** section in `README.md`, `README.zh-CN.md`, `references/agent-profiles.md`, and `references/research-basis.md`, documenting concrete optimizations aligned with official guidance across **OpenAI GPT-6.3 Astra (Codex)**, **Anthropic Claude 4.5 / 4.6 (Opus / Sonnet & Claude Code)**, **Google Gemini 3 / 4 (Antigravity / Gemini CLI)**, **DeepSeek (V3 / R1)**, and **xAI Grok 4 / Cursor**.
+
 ## [2.3.0] - 2026-12-17
 
 ### Changed

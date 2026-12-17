@@ -1,6 +1,6 @@
 {
   "skill": "exec-iq",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "test_cases": [
     {
       "input": "帮我批量修改这 100 篇 Markdown 笔记里的图片路径，从 images/ 改成 assets/，保留代码块里的示例",

@@ -12,11 +12,11 @@
 
 <p align="center">
   <strong>Stop watching frontier agents click 100 files one by one.</strong><br>
-  A cross-agent <code>SKILL.md</code>, ~220-token always-on rule block, and zero-dependency Python safety toolkit for <strong>Codex (GPT-6.3 Astra)</strong>, <strong>Google Antigravity</strong>, <strong>Claude Code</strong>, and <strong>Cursor</strong>.
+  A cross-agent <code>SKILL.md</code>, ~220-token always-on rule block, and zero-dependency Python safety toolkit tuned for <strong>GPT-6.3 Astra (Codex)</strong>, <strong>Claude 4.6 (Claude Code)</strong>, <strong>Google Gemini / Antigravity</strong>, <strong>DeepSeek</strong>, <strong>Grok 4</strong>, and <strong>Cursor</strong>.
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#quick-start">Quick Start</a> · <a href="#why-two-layers">Why Two Layers</a> · <a href="#asking-your-agent">Asking Your Agent</a> · <a href="#optional-cli-toolkit">CLI Toolkit</a> · <a href="#measure-before--after">Measure Impact</a> · <a href="SECURITY.md">Safety Model</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#quick-start">Quick Start</a> · <a href="#model-specific-optimizations">Model Optimizations</a> · <a href="#why-two-layers">Architecture</a> · <a href="#asking-your-agent">Prompts</a> · <a href="#optional-cli-toolkit">CLI Toolkit</a> · <a href="#measure-before--after">Benchmarks</a>
 </p>
 
 ---
@@ -90,7 +90,21 @@ flowchart LR
 | **Pruning "old backups"** | Sorts by `mtime` (corrupted by file copies) or mixes unrelated projects into one bucket | Requires explicit `--group-regex`, sorts by filename date + same-day revision, warns on `mtime` conflicts, supports `--trash` |
 | **Taking over mid-task** | Re-edits completed files or double-applies `images/ → images/v2/v2/` | Reads live state on disk; blocks non-idempotent rewrites unless using a lookahead regex |
 | **Publishing X / Markdown articles** | Either clicks manually through renames or skips visual legibility checks | Code handles two-phase renames, `5:2` cover pixel check & unused-asset scan (`3.55ms`); Preview handles mobile readability & contrast |
-| **Frontier model stalls** | Legacy "confirm after every step" rules trap Astra 6.3 in approval loops & raw-log bloat | Clear local-autonomy boundary, real-`stderr` self-healing, summarized outputs, surgical scope |
+| **Frontier model stalls** | Legacy "confirm after every step" rules trap Astra 6.3 in approval loops & raw-log bloat | Clear local-autonomy boundary, approach switching on obstacles, evidence-based judgment, summarized outputs, zero forced summaries on simple turns |
+
+---
+
+## Model-Specific Optimizations
+
+Rather than shipping one bloated legacy prompt that fights modern reasoning models, `exec-iq` aligns with each major model family's official prompting guidance (details in [`references/agent-profiles.md`](skills/exec-iq/references/agent-profiles.md)):
+
+| Model Family / Harness | Specific Pain Point Addressed | How `exec-iq` Optimizes It |
+| :--- | :--- | :--- |
+| **OpenAI GPT-6.3 Astra** (`Codex` / API) | Broad legacy style rules & forced summaries hurt performance; approval pauses stall batch runs; Computer Use clicks override Shell; sycophancy on challenges. | Aligned with OpenAI's official Astra best practices: **202-char narrow skill description** (resists multi-skill truncation), optional CLI helpers (never forces wrappers), **approach switching on obstacles**, **confirm before substituting deliverables**, **partial-blocker completion**, **evidence-based independent judgment**, and no forced summaries on simple turns. |
+| **Anthropic Claude 4.5 / 4.6** (`Opus 4.6` / `Sonnet 4.6` / `Claude Code`) | Follows instructions literally; degrades when `CLAUDE.md` grows >200 lines or includes redundant "double-check" coaxing; 50–100 single-file `Read`/`Edit` turns bloat context. | **~10-line always-on rule** keeps `CLAUDE.md` ultra-lean; checkable boundaries with clear rationale (*why*); replaces repetitive file loops with one script returning **capped high-signal JSON** + deterministic exit codes (`0`/`2`/`3`). |
+| **Google Gemini 3 / 4** (`Google Antigravity` / `Gemini CLI`) | Oversized always-on rules eat into the rules budget; mixing untrusted tool dumps with system instructions causes drift; visual preview used for static file checks. | Static ~220-token rule in `~/.gemini/GEMINI.md` (**~1% of Antigravity's 20k rules budget**) + lazy `SKILL.md`; clean **CLI-for-structure vs. Preview-for-visuals** boundary; dry-run and root-escape guards. |
+| **DeepSeek** (`V3` / `V3.2` / `R1`) | Manual `"think step-by-step"` CoT coaxing and heavy few-shot templates interfere with native `<think>` reasoning; oversized tool catalogs dilute focus. | **Zero CoT coaxing**, **zero few-shot bloat**, direct outcome + explicit constraint contracts (`--group-regex`, `--keep`, `--verify-links`), and progressive disclosure to defer inactive skill bodies. |
+| **xAI Grok 4 / Grok Code & Cursor** | Mutating system prefixes breaks prompt caching (`prompt_cache_key` / `x-grok-conv-id`); assuming file trees causes edits to miss. | **Stable marked rule block** (`<!-- exec-iq:start/end -->`) preserves prefix prompt-cache hits across turns; single-call `probe` grounds live directory state; stderr-driven root-cause fixing; ready-to-drop Cursor `.mdc` rule. |
 
 ---
 

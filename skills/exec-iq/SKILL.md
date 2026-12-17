@@ -7,7 +7,7 @@ description: >-
 license: MIT
 compatibility: Python 3.9+ standard library only (zero external dependencies) and POSIX shell.
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
   author: Aviatorxx
   homepage: https://github.com/Aviatorxx/exec-iq-skill
   category: agent-execution-intelligence

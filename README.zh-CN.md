@@ -12,11 +12,11 @@
 
 <p align="center">
   <strong>让脚本去循环，让 Agent 处理例外。</strong><br>
-  面向 <strong>Codex（GPT-6.3 Astra）</strong>、<strong>Google Antigravity</strong>、<strong>Claude Code</strong> 与 <strong>Cursor</strong> 的跨平台 <code>SKILL.md</code>、约 220 tokens 超轻量常驻规则，以及零依赖 Python 安全工具箱。
+  面向 <strong>GPT-6.3 Astra（Codex）</strong>、<strong>Claude 4.6（Claude Code）</strong>、<strong>Google Gemini / Antigravity</strong>、<strong>DeepSeek</strong>、<strong>Grok 4</strong> 与 <strong>Cursor</strong> 专项优化的跨平台 <code>SKILL.md</code>、约 220 tokens 超轻量常驻规则，以及零依赖 Python 安全工具箱。
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#快速开始">快速开始</a> · <a href="#为什么拆成两层">双层架构</a> · <a href="#直接这样吩咐-agent">用法示例</a> · <a href="#可选的零依赖工具箱">CLI 工具箱</a> · <a href="#用数据对比优化前后">前后量化对比</a> · <a href="SECURITY.md">安全设计</a>
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#快速开始">快速开始</a> · <a href="#针对主流前沿模型的专项优化">多模型优化</a> · <a href="#为什么拆成两层">双层架构</a> · <a href="#直接这样吩咐-agent">用法示例</a> · <a href="#可选的零依赖工具箱">CLI 工具箱</a> · <a href="#用数据对比优化前后">前后量化</a>
 </p>
 
 ---
@@ -89,7 +89,21 @@ flowchart LR
 | **清理旧备份** | 按失真的 `mtime` 排序删错新备份，或把不同项目混进同一组误删 | 强制显式 `--group-regex` 分组、按文件名日期+同日自然序号排序，自动预警 `mtime` 冲突，支持 `--trash` 可撤回 |
 | **中途接手已改了一半的任务** | 推倒重来，或对 `images/ → images/v2/` 重复叠加成 `images/v2/v2/` | 先读回磁盘现场跳过已完成文件；默认拦截非幂等替换，提示用负向前瞻正则 |
 | **X / Markdown 图文发布前检查** | 手动改名漏改链接，或只看文件不看排版效果 | 代码两阶段安全改名 + `5:2` 封面尺寸与冗余图秒检（`3.55 ms`）；再切界面预览核对手机可读性与配色 |
-| **前沿模型「降智 / 停顿」** | 沿用旧提示词每步停顿请示、整屏日志灌满上下文、顺手过度重构 | 清晰本地自治边界、按真实 `stderr` 排错、输出聚合摘要、只改目标相关范围 |
+| **前沿模型「降智 / 停顿」** | 沿用旧提示词每步停顿请示、整屏日志灌满上下文、顺手过度重构或盲目迎合 | 清晰本地自治边界、受阻主动换路、基于证据独立判断、大输出精炼摘要、简单问答不套固定模板 |
+
+---
+
+## 针对主流前沿模型的专项优化
+
+`exec-iq` 不是把一整套旧时代冗长提示词硬塞给所有模型，而是对照各家官方最新提示词与 Agent 最佳实践做了定向适配（完整说明见 [`references/agent-profiles.md`](skills/exec-iq/references/agent-profiles.md)）：
+
+| 模型家族 / Agent 平台 | 解决的核心痛点 | `exec-iq` 的针对性优化 |
+| :--- | :--- | :--- |
+| **OpenAI GPT-6.3 Astra**（`Codex` / API） | 宽泛的旧风格指令与强制总结会拖慢表现；频繁停顿等审批；Computer Use 点鼠标盖过 Shell；被质疑时容易盲目附和。 | 深度对齐 OpenAI 官方 GPT-6.3 Astra 最佳实践：**202 字符极窄 Skill 描述**（多技能安装防截断）、CLI 工具设为可选（不束缚原生 Bash/Python）、**受阻时在任务范围内主动换路**、**替换原定交付物前必须确认**、**局部阻塞先完成其余部分**、**基于证据独立判断**，且简单轮次不套固定总结模板。 |
+| **Anthropic Claude 4.5 / 4.6**（`Opus 4.6` / `Sonnet 4.6` / `Claude Code`） | 字面执行度极高；`CLAUDE.md` 超过 200 行或充斥“请反复检查”类冗余措辞会拖慢自适应思考；连续 50–100 次单文件 `Read`/`Edit` 膨胀上下文。 | **仅 ~10 行常驻规则**，保持 `CLAUDE.md` 极简高信噪比；每条规则写清可核验边界与原因（why）；用单次脚本 + **截断高信噪比 JSON** + 确定性退出码（`0`/`2`/`3`）替代逐文件轮询。 |
+| **Google Gemini 3 / 4**（`Google Antigravity` / `Gemini CLI`） | 过大的常驻规则挤占规则预算；把未经处理的原始工具输出混入静态指令容易漂移；静态文件检查误走浏览器/界面。 | 静态 ~220 tokens 规则写入 `~/.gemini/GEMINI.md`（仅占 Antigravity 20k 规则预算约 **1%**）+ 懒加载 `SKILL.md`；明确**结构查 CLI、视觉看预览**的边界，并附默认 dry-run 与越界防护。 |
+| **DeepSeek**（`V3` / `V3.2` / `R1`） | 传统“请一步步思考”手动 CoT 引导和冗长 Few-shot 示例会干扰原生 `<think>` 推理；一次暴露过多工具分散注意力。 | **零 CoT 催眠话术、零冗长 Few-shot**，采用零样本直接目标 + 显式约束契约（`--group-regex`、`--keep`、`--verify-links`），通过渐进披露延迟加载未激活技能。 |
+| **xAI Grok 4 / Grok Code 与 Cursor** | 频繁变动系统前缀会击穿 Prompt Caching（`prompt_cache_key` / `x-grok-conv-id`）；盲猜目录结构导致改错路径。 | **稳定带标记常驻块**（`<!-- exec-iq:start/end -->`）保持前缀不变以最大化缓存命中；单次 `probe` 对齐现场目录，按真实 `stderr` 根因修复；内置即拷即用的 Cursor `.mdc` 规则。 |
 
 ---
 
