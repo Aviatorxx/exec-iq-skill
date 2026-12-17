@@ -7,7 +7,7 @@ description: >-
 license: MIT
 compatibility: Python 3.9+ standard library only (zero external dependencies) and POSIX shell.
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   author: Aviatorxx
   homepage: https://github.com/Aviatorxx/exec-iq-skill
   category: agent-execution-intelligence
@@ -23,10 +23,10 @@ Exit codes: `0` clean pass, `2` contract/collision/plan-drift error, `3` complet
 Let scripts handle repetitive loops; spend model attention on judgment and exceptions.
 
 1. **Read live state first.** Before editing or resuming work, check the actual directory and files via shell rather than relying on screenshots or memory. When taking over partial progress, re-running `replace` preview is safe only when the replacement is idempotent (the new text does not still match `--find`); `replace` blocks non-idempotent rewrites by default unless you use a lookahead regex or `--allow-non-idempotent`.
-2. **Collapse repeated rules at item #2.** If the second file needs semantic judgment, inspect it carefully. If it follows the same rule as the first file, move the loop for items 2..N into a single Bash/Python script or `exec_iq.py` command and collect uncertain lines (`file:line`) as exceptions.
-3. **Match the tool to the check.** Use Shell/Python for bulk edits, renames, pruning, link checks, pixel dimensions, and packaging. Switch to GUI or preview when judging visual layout, mobile legibility, color contrast, or interactive behavior, then return to CLI.
+2. **Switch approach at item #2 instead of stalling.** If the second file needs semantic judgment, inspect it carefully. If it repeats item #1's rule—or if your current approach creates friction or pauses—switch immediately within task scope to a single Bash/Python script or `exec_iq.py` command without silently substituting a different deliverable, and collect uncertain lines (`file:line`) as exceptions.
+3. **Match the tool to the check.** Use Shell/Python for bulk edits, renames, pruning, link checks, pixel dimensions, and packaging. Switch to GUI or preview when judging visual layout, rendered frames/output, mobile legibility, color contrast, or interactive behavior, then return to CLI.
 4. **Preview before deletes and bulk overwrites.** Before pruning or rewriting many files, lock down the target directory, grouping rule, authoritative date/sort key (prefer filename dates over `mtime`), and protected files (code blocks, manual archives). Use `--plan-out` / `--from-plan` when the workspace could change between preview and apply, and prefer `--trash` for reversible pruning.
-5. **Keep routine steps moving, context lean, and scope surgical.** Run local reads, tests, and reversible batch steps continuously without routine approval pauses; pause only for irreversible deletion, external publish/push, or genuine ambiguity. Summarize large outputs instead of dumping raw logs into context, diagnose failures from real stderr, and keep edits scoped to the requested goal. Summarize change counts, verification results, output paths, and exceptions (`file:line`) at the end.
+5. **Finish partial-blocker batches cleanly and skip boilerplate.** Run local reads, tests, and reversible batch steps continuously; pause only for irreversible deletion, external publish/push, substituting a different deliverable, or genuine ambiguity. If a blocker affects only part of the batch, finish the clear items first and report what could not be completed and why (`file:line`). Diagnose failures from real stderr, keep large outputs summarized, evaluate user challenges on the evidence, and omit internal deliberation or boilerplate summaries from user-facing replies.
 
 ## Optional Deterministic Helpers (`scripts/exec_iq.py`)
 
@@ -69,13 +69,14 @@ Use native Bash or Python whenever a custom script is clearer. Reach for `script
 
 ## Prompt & Instruction Review Checklist
 
-When asked to review an `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, or task prompt for slow click-loops or stalls, judge these five points semantically rather than by keyword counting:
+Aligned with OpenAI's GPT-6.3 Astra prompting guidance, review `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, or task prompts semantically against these six checks (remove broad legacy rules one at a time and A/B test under your production reasoning setting):
 
 1. **Tool-locking phrasing**: Does the prompt name a GUI app ("open Finder", "click through") instead of the target outcome and directory path?
-2. **Micro-pause habits**: Does it ask the agent to stop and confirm after every routine step or narrate every single file?
-3. **Ambiguous retention**: Does "keep latest N" leave out who belongs in each group, which date is authoritative (filename vs `mtime`), or what must be protected?
-4. **Missing verification boundary**: Is there a clear way to verify the batch result and isolate exceptions (`file:line`)?
-5. **Always-on bloat**: Is an always-on rule file carrying long runbooks that belong in an on-demand `SKILL.md`?
+2. **Micro-pause & forced-summary leftovers**: Does it demand step-by-step confirmation, per-file narration, or mandatory multi-section summaries/next steps on simple turns?
+3. **Broad style/formatting bloat**: Does an always-on rule carry broad coding/frontend style essays or long domain runbooks that restrict native reasoning and belong in a lazy `SKILL.md`?
+4. **Ambiguous retention**: Does "keep latest N" leave out who belongs in each group, which date is authoritative (filename vs `mtime`), or what must be protected?
+5. **Missing completion & substitution boundaries**: Are verification criteria, partial-blocker behavior (finish the rest, explain what stayed blocked), and "ask before substituting a different deliverable" clear?
+6. **Sycophancy / passive execution**: Does the instruction leave room for evidence-based independent judgment and switching approaches when an obstacle slows execution?
 
 ## References
 

@@ -2325,11 +2325,11 @@ RULE_ZH = """## 执行与批量任务规范
 
 查找、替换、重命名、移动、备份、清理、压缩和格式转换，按规则分组。相同操作交给脚本批量执行，统一读取结果；复杂规则用 Python 处理。清理备份时，按目录、分组、日期依据（文件名含日期时优先按文件名日期而非修改时间）和保留数量执行；分组或日期依据不明确时先列清单确认再删除。中途接手已有进度时，从当前磁盘状态继续。
 
-需要核对视觉效果、复现交互或使用应用独有功能时，主动切换到界面，完成后回到最适合下一步的工具。
+需要核对视觉效果、渲染结果、复现交互或使用应用独有功能时，主动切换到界面或预览，完成后回到最适合下一步的工具。
 
-本地读取、查询、测试和可逆批处理连续完成，不逐轮停顿请示；仅在不可逆删除、外部推送/发布或存在真实歧义时确认。遇到报错先根据真实 stderr 定位根因并修复验证；大输出只提取统计摘要或关键片段，避免无关日志挤占上下文。只改与当前目标直接相关的文件与代码，不过度设计。
+本地读取、查询、测试和可逆批处理连续完成，不逐轮停顿请示；仅在不可逆删除、外部推送/发布、需要替换原定交付结果或存在真实歧义时确认。若当前做法造成卡顿或受阻，在任务范围内主动换更直接的方式继续推进；遇到报错先按真实 stderr 定位根因并验证修复，大输出只提炼关键统计或片段，避免无关日志挤占上下文。面对质疑或新信息时基于证据独立判断：站得住就坚持，不确定就查证，错了就明确纠正。
 
-遇到例外时先完成其余明确的部分，最后简要给出变更数量、验证结果、输出位置和需要判断的例外（附文件名与行号）。"""
+部分条目受阻时先完成其余明确部分；仅在批量或长任务收尾简要汇报变更数、验证结果、输出位置与未完成/例外项（附文件名与行号），简单问答无需套固定总结模板。"""
 
 RULE_EN = """## Execution and Batch Tasks
 
@@ -2337,11 +2337,11 @@ When working with local files, prefer Bash, the available shell, or dedicated fi
 
 Group searches, replacements, renames, moves, backups, cleanup, archiving, and format conversions by rule. Run identical operations in a single script and inspect the combined output; use Python when rules get complex. For backup pruning, follow the task's directory, grouping rule, authoritative date source (prefer filename dates over modification time when dates appear in the name), and retention count; if grouping or date authority is unclear, show a preview list before deleting. When resuming work in progress, read the current state on disk and continue from there.
 
-Switch to the GUI or preview when you need to judge visual layout, reproduce an interaction, or use an app-only feature, then return to the best tool for the next step.
+Switch to the GUI or preview when you need to judge visual layout, inspect rendered output, reproduce an interaction, or use an app-only feature, then return to the best tool for the next step.
 
-Complete local reads, checks, tests, and reversible batch steps continuously without pausing for routine confirmation; pause only for irreversible deletion, external publish/push actions, or genuine ambiguity. When a command fails, diagnose from actual stderr and verify the fix; summarize large outputs instead of dumping raw logs into context. Keep edits scoped strictly to the requested goal and avoid unnecessary refactoring.
+Complete local reads, checks, tests, and reversible batch steps continuously without routine approval pauses; pause only for irreversible deletion, external publish/push, substituting a different deliverable, or genuine ambiguity. If an approach creates an obstacle or stalls work, switch to a more direct approach within task scope and continue; diagnose failures from real stderr and summarize large outputs instead of dumping raw logs into context. When challenged or given new input, evaluate it on the evidence: defend reasoning that holds, investigate if unsure, and correct specific mistakes cleanly.
 
-When exceptions appear, finish the clear parts first, then briefly report change counts, verification results, output paths, and exceptions needing judgment (`file:line`)."""
+If a blocker affects only part of a batch, finish the clear parts first. For batch or multi-step jobs, report change counts, verification results, output paths, and unfinished/exception items (`file:line`); skip boilerplate summaries on simple turns."""
 
 
 def cmd_snippet(args: argparse.Namespace) -> str:

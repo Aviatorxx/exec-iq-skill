@@ -1,6 +1,6 @@
 {
   "skill": "exec-iq",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "test_cases": [
     {
       "name": "markdown_100_notes_batch_replace",

@@ -17,6 +17,18 @@
 
 ---
 
+## GPT-6.3 Astra Prompting Alignment
+
+Following [OpenAI's GPT-6.3 Astra Prompting Best Practices](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.3-astra#gpt-6.3-astra-prompting-best-practices):
+
+- **Prune broad legacy rules one at a time:** Remove broad formatting, coding-style, or mandatory "always append summary + next steps" rules from your `AGENTS.md`, testing each change under the same reasoning effort (`low`/`medium`/`high`/`xhigh`) you use in production.
+- **Approach switching & no silent substitution:** If a chosen approach creates an obstacle or stalls execution (such as clicking files one by one), switch approaches within task scope and continue—while checking with the user before substituting a different deliverable.
+- **Partial-blocker completion:** When only part of a batch hits an exception or missing dependency, complete the unambiguous items first and report specifically what could not be finished and why.
+- **Evidence-based independent judgment:** Evaluate user feedback or challenges on the merits; defend reasoning that holds against evidence, investigate when unsure, and correct specific errors directly.
+- **Progress updates & clean communication:** For long-running / Persistent-mode tasks, share brief updates at natural boundaries (~60s cadence when state changes; skip routine pings when idle) and keep internal deliberations out of user-facing messages.
+
+---
+
 ## Measuring Before/After Improvement
 
 Don't guess whether the rule and skill actually help—measure on the same task and reasoning setting:

@@ -2,6 +2,16 @@
 
 All notable changes to `exec-iq-skill` will be documented in this file.
 
+## [2.3.0] - 2026-12-17
+
+### Changed
+- Aligned always-on rules, `SKILL.md`, and `references/agent-profiles.md` directly with OpenAI's official **GPT-6.3 Astra Prompting Best Practices**:
+  - Added **approach switching within task scope** when an obstacle/friction stalls work, paired with explicit **"confirm before substituting a different deliverable"** guard.
+  - Added **evidence-based independent judgment** (defend reasoning that holds, investigate when unsure, correct specific errors directly) to reduce sycophancy.
+  - Added **partial-blocker completion** (finish unambiguous batch items first, explain what stayed blocked and why).
+  - Scoped compact batch summaries strictly to batch/multi-step jobs so simple turns never suffer forced boilerplate summaries.
+  - Upgraded the `SKILL.md` prompt review checklist to 6 points including broad legacy style/formatting/forced-summary pruning.
+
 ## [2.2.0] - 2026-12-17
 
 ### Changed
