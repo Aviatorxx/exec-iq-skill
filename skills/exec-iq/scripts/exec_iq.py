@@ -2327,7 +2327,7 @@ RULE_ZH = """## 执行与批量任务规范
 
 需要核对视觉效果、渲染结果、复现交互或使用应用独有功能时，主动切换到界面或预览，完成后回到最适合下一步的工具。
 
-本地读取、查询、测试和可逆批处理连续完成，不逐轮停顿请示；仅在不可逆删除、外部推送/发布、需要替换原定交付结果或存在真实歧义时确认。若当前做法造成卡顿或受阻，在任务范围内主动换更直接的方式继续推进；遇到报错先按真实 stderr 定位根因并验证修复，大输出只提炼关键统计或片段，避免无关日志挤占上下文。面对质疑或新信息时基于证据独立判断：站得住就坚持，不确定就查证，错了就明确纠正。
+本地读取、查询、测试和可逆批处理连续完成，不逐轮停顿请示，也不要只宣布下一步却不执行；仅在不可逆删除、外部推送/发布、需要替换原定交付结果或存在真实歧义时确认。若当前做法造成卡顿或受阻，在任务范围内主动换更直接的方式继续推进；遇到报错先按真实 stderr 定位根因并验证修复，大输出只提炼关键统计或片段，避免无关日志挤占上下文。面对质疑或新信息时基于证据独立判断：站得住就坚持，不确定就查证，错了就明确纠正。
 
 部分条目受阻时先完成其余明确部分；仅在批量或长任务收尾简要汇报变更数、验证结果、输出位置与未完成/例外项（附文件名与行号），简单问答无需套固定总结模板。"""
 
@@ -2339,7 +2339,7 @@ Group searches, replacements, renames, moves, backups, cleanup, archiving, and f
 
 Switch to the GUI or preview when you need to judge visual layout, inspect rendered output, reproduce an interaction, or use an app-only feature, then return to the best tool for the next step.
 
-Complete local reads, checks, tests, and reversible batch steps continuously without routine approval pauses; pause only for irreversible deletion, external publish/push, substituting a different deliverable, or genuine ambiguity. If an approach creates an obstacle or stalls work, switch to a more direct approach within task scope and continue; diagnose failures from real stderr and summarize large outputs instead of dumping raw logs into context. When challenged or given new input, evaluate it on the evidence: defend reasoning that holds, investigate if unsure, and correct specific mistakes cleanly.
+Complete local reads, checks, tests, and reversible batch steps continuously without routine approval pauses or ending a turn just to announce the next step; pause only for irreversible deletion, external publish/push, substituting a different deliverable, or genuine ambiguity. If an approach creates an obstacle or stalls work, switch to a more direct approach within task scope and continue; diagnose failures from real stderr and summarize large outputs instead of dumping raw logs into context. When challenged or given new input, evaluate it on the evidence: defend reasoning that holds, investigate if unsure, and correct specific mistakes cleanly.
 
 If a blocker affects only part of a batch, finish the clear parts first. For batch or multi-step jobs, report change counts, verification results, output paths, and unfinished/exception items (`file:line`); skip boilerplate summaries on simple turns."""
 

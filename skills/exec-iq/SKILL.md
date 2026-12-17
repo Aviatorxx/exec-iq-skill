@@ -7,7 +7,7 @@ description: >-
 license: MIT
 compatibility: Python 3.9+ standard library only (zero external dependencies) and POSIX shell.
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
   author: Aviatorxx
   homepage: https://github.com/Aviatorxx/exec-iq-skill
   category: agent-execution-intelligence
@@ -69,14 +69,14 @@ Use native Bash or Python whenever a custom script is clearer. Reach for `script
 
 ## Prompt & Instruction Review Checklist
 
-Aligned with OpenAI's GPT-6.3 Astra prompting guidance, review `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, or task prompts semantically against these six checks (remove broad legacy rules one at a time and A/B test under your production reasoning setting):
+Aligned with late-2026 guidance across GPT-6.3 Astra, Claude Opus 5.5, Gemini 4, DeepSeek-V4.1, and Grok 4.7, review `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, or task prompts semantically against these six checks (remove broad legacy rules one at a time and A/B test under your production effort/thinking setting):
 
 1. **Tool-locking phrasing**: Does the prompt name a GUI app ("open Finder", "click through") instead of the target outcome and directory path?
-2. **Micro-pause & forced-summary leftovers**: Does it demand step-by-step confirmation, per-file narration, or mandatory multi-section summaries/next steps on simple turns?
-3. **Broad style/formatting bloat**: Does an always-on rule carry broad coding/frontend style essays or long domain runbooks that restrict native reasoning and belong in a lazy `SKILL.md`?
+2. **Early-stop & forced-summary leftovers**: Does it demand step-by-step confirmation, allow text-only turns that merely announce the next step, or force multi-section summaries/next steps on simple turns?
+3. **Broad style & CoT-coaxing bloat**: Does an always-on rule carry broad style essays, long runbooks (belonging in a lazy `SKILL.md`), or legacy `"think carefully / write your reasoning in the reply"` lines (which slow reasoning models and can trigger `reasoning_extraction` refusals on Claude Opus 5.5)?
 4. **Ambiguous retention**: Does "keep latest N" leave out who belongs in each group, which date is authoritative (filename vs `mtime`), or what must be protected?
 5. **Missing completion & substitution boundaries**: Are verification criteria, partial-blocker behavior (finish the rest, explain what stayed blocked), and "ask before substituting a different deliverable" clear?
-6. **Sycophancy / passive execution**: Does the instruction leave room for evidence-based independent judgment and switching approaches when an obstacle slows execution?
+6. **Sycophancy / rigid retry loops**: Does the instruction leave room for evidence-based independent judgment and changing strategy on non-transient errors rather than repeating failed calls?
 
 ## References
 

@@ -2,6 +2,16 @@
 
 All notable changes to `exec-iq-skill` will be documented in this file.
 
+## [2.5.0] - 2026-12-17
+
+### Changed
+- Updated all model optimization profiles, README tables, and verified primary-source citations to the **December 2026** frontier lineup via live official documentation (Context7 + Firecrawl):
+  - **OpenAI:** `GPT-6.3 Astra` (`gpt-6.3-astra`), *Rethinking Skills and Prompts for GPT-6 Astra*, and `openai/codex` Rust skill-selection source (`~/.agents/skills` vs. deprecated `$CODEX_HOME/skills`).
+  - **Anthropic:** `Claude Opus 5.5` / `Sonnet 5.5` / `Fable 5.2` & Claude Code — added explicit anti-early-stop clause ("do not end a turn just to announce the next routine step") and `reasoning_extraction` / CoT-coaxing removal check.
+  - **Google:** `Gemini 4 Carbon / Neon / Hydrogen` & `Gemini 3.5 Flash-Lite` (Google Antigravity) — `thinking_level`, Risk Assessment, and Intelligent Persistence alignment.
+  - **DeepSeek:** `DeepSeek-V4.1-Flash-1214` (Dec 14, 2026) & `DeepSeek-V4-Pro` — Computer Use + PTC mode, parallel tool calls, and `defer_loading` alignment.
+  - **xAI / SpaceXSI:** `Grok 4.7` (`grok-4.7` / Grok Build, Dec 2026) — Responses API encrypted reasoning, `prompt_cache_key` immutable prefix, and compact long-loop outputs.
+
 ## [2.4.0] - 2026-12-17
 
 ### Added

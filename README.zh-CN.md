@@ -12,7 +12,7 @@
 
 <p align="center">
   <strong>让脚本去循环，让 Agent 处理例外。</strong><br>
-  面向 <strong>GPT-6.3 Astra（Codex）</strong>、<strong>Claude 4.6（Claude Code）</strong>、<strong>Google Gemini / Antigravity</strong>、<strong>DeepSeek</strong>、<strong>Grok 4</strong> 与 <strong>Cursor</strong> 专项优化的跨平台 <code>SKILL.md</code>、约 220 tokens 超轻量常驻规则，以及零依赖 Python 安全工具箱。
+  面向 <strong>GPT-6.3 Astra（Codex）</strong>、<strong>Claude Opus 5.5 / Sonnet 5.5</strong>、<strong>Gemini 4（Antigravity）</strong>、<strong>DeepSeek-V4.1</strong>、<strong>Grok 4.7</strong> 与 <strong>Cursor</strong> 专项优化的跨平台 <code>SKILL.md</code>、约 220 tokens 超轻量常驻规则，以及零依赖 Python 安全工具箱。
 </p>
 
 <p align="center">
@@ -93,17 +93,17 @@ flowchart LR
 
 ---
 
-## 针对主流前沿模型的专项优化
+## 针对主流前沿模型的专项优化（2026 年 12 月最新实测文档对齐）
 
-`exec-iq` 不是把一整套旧时代冗长提示词硬塞给所有模型，而是对照各家官方最新提示词与 Agent 最佳实践做了定向适配（完整说明见 [`references/agent-profiles.md`](skills/exec-iq/references/agent-profiles.md)）：
+`exec-iq` 逐一对照各家截至 **2026 年 12 月** 的最新官方模型文档与开源 Agent 源码做了定向适配，彻底剔除过时旧模型的提示词残留（完整官方出处见 [`references/agent-profiles.md`](skills/exec-iq/references/agent-profiles.md)）：
 
-| 模型家族 / Agent 平台 | 解决的核心痛点 | `exec-iq` 的针对性优化 |
+| 模型家族 / Agent 平台 | 最新官方识别的核心痛点 | `exec-iq` 的针对性优化 |
 | :--- | :--- | :--- |
-| **OpenAI GPT-6.3 Astra**（`Codex` / API） | 宽泛的旧风格指令与强制总结会拖慢表现；频繁停顿等审批；Computer Use 点鼠标盖过 Shell；被质疑时容易盲目附和。 | 深度对齐 OpenAI 官方 GPT-6.3 Astra 最佳实践：**202 字符极窄 Skill 描述**（多技能安装防截断）、CLI 工具设为可选（不束缚原生 Bash/Python）、**受阻时在任务范围内主动换路**、**替换原定交付物前必须确认**、**局部阻塞先完成其余部分**、**基于证据独立判断**，且简单轮次不套固定总结模板。 |
-| **Anthropic Claude 4.5 / 4.6**（`Opus 4.6` / `Sonnet 4.6` / `Claude Code`） | 字面执行度极高；`CLAUDE.md` 超过 200 行或充斥“请反复检查”类冗余措辞会拖慢自适应思考；连续 50–100 次单文件 `Read`/`Edit` 膨胀上下文。 | **仅 ~10 行常驻规则**，保持 `CLAUDE.md` 极简高信噪比；每条规则写清可核验边界与原因（why）；用单次脚本 + **截断高信噪比 JSON** + 确定性退出码（`0`/`2`/`3`）替代逐文件轮询。 |
-| **Google Gemini 3 / 4**（`Google Antigravity` / `Gemini CLI`） | 过大的常驻规则挤占规则预算；把未经处理的原始工具输出混入静态指令容易漂移；静态文件检查误走浏览器/界面。 | 静态 ~220 tokens 规则写入 `~/.gemini/GEMINI.md`（仅占 Antigravity 20k 规则预算约 **1%**）+ 懒加载 `SKILL.md`；明确**结构查 CLI、视觉看预览**的边界，并附默认 dry-run 与越界防护。 |
-| **DeepSeek**（`V3` / `V3.2` / `R1`） | 传统“请一步步思考”手动 CoT 引导和冗长 Few-shot 示例会干扰原生 `<think>` 推理；一次暴露过多工具分散注意力。 | **零 CoT 催眠话术、零冗长 Few-shot**，采用零样本直接目标 + 显式约束契约（`--group-regex`、`--keep`、`--verify-links`），通过渐进披露延迟加载未激活技能。 |
-| **xAI Grok 4 / Grok Code 与 Cursor** | 频繁变动系统前缀会击穿 Prompt Caching（`prompt_cache_key` / `x-grok-conv-id`）；盲猜目录结构导致改错路径。 | **稳定带标记常驻块**（`<!-- exec-iq:start/end -->`）保持前缀不变以最大化缓存命中；单次 `probe` 对齐现场目录，按真实 `stderr` 根因修复；内置即拷即用的 Cursor `.mdc` 规则。 |
+| **OpenAI GPT-6.3 Astra**（`gpt-6.3-astra` / `Codex`） | Skill 描述过长会被 Codex 截断；同时装在 `~/.agents/skills` 与已弃用的 `~/.codex/skills` 会导致 `codex-rs` 命名冲突（`$exec-iq` 失效）；比前代更保守容易做完初版就停；宽泛风格/强制总结指令伤表现。 | **202 字符极窄 Skill 描述**、默认仅装 `~/.agents/skills` 杜绝重名冲突、CLI 辅助工具设为可选不束缚原生 Bash/Python；内置**受阻主动换路**、**替换交付物前确认**、**局部阻塞先完成其余部分**、**基于证据独立判断**，且简单轮次不套固定总结模板。 |
+| **Anthropic Claude Opus 5.5 / Sonnet 5.5 / Fable 5.2**（`Claude Code`） | Opus 5.5 思考常开（默认 `medium` 即追平或超过 Opus 5 `high`）；旧式“请仔细思考 / 输出推理过程”反而拖慢响应甚至触发 `reasoning_extraction` 拒答；长任务容易只发一段“下一步打算做什么”的纯文本就提前 `end_turn` 停住。 | **零 CoT 催眠与零推理提取措辞**、**~10 行超轻 `CLAUDE.md` 块**、明确禁止“只宣布下一步却不执行”、保持系统前缀静态以保护 Prompt Cache 与保留思考块；用单次脚本 + 截断 JSON + `exec_iq.py assets` 配合其强视觉能力。 |
+| **Google Gemini 4**（`Carbon` / `Neon` / `Hydrogen` 与 `3.5 Flash-Lite` / `Antigravity`） | 过大的常驻规则挤占 Antigravity 20k 规则预算；多余的工具调用拉高延迟；非瞬时错误下原地重试同一失败调用。 | 静态 ~220 tokens 规则写入 `~/.gemini/GEMINI.md`（仅占规则预算约 **1%**）+ 懒加载 `SKILL.md`；对齐 Google 官方 *Risk Assessment*（只读直跑、删除先预览/`--trash`）与 *Intelligent Persistence*（按真实 `stderr` 换策略），清晰划分 **CLI 查结构、预览看视觉**。 |
+| **DeepSeek-V4.1-Flash-1214 与 V4-Pro**（`deepseek-flash`，2026-12-14 发布） | V4.1-Flash-1214 新增原生 Computer Use（支持 DeepSeek Harness、Codex `@computer` 与 `dsh` MCP）并强化并行工具调用（`Terminal-Bench 4.1`），若无路由边界容易用 GUI 点击挤占更快的程序化批处理。 | 精准契合 DeepSeek 官方推荐的 **PTC（Programmatic Tool Calling）模式** 与 `defer_loading` 延迟加载思路：确定性批处理走 Shell/Python/PTC，仅视觉与专属界面切 Computer Use。 |
+| **xAI / SpaceXSI Grok 4.7**（`grok-4.7` / `Grok Build`）与 **Cursor** | 修改系统前缀会击穿 Responses API 的 `prompt_cache_key`（`x-grok-conv-id`）缓存；500K 上下文长循环里冗长工具输出会过早触发压缩。 | **不可变带标记常驻块**（`<!-- exec-iq:start/end -->`）确保仅追加历史的高缓存命中率；`exec_iq.py` 统一截断输出（`--max-list`）保持上下文清爽；内置即拷即用的 Cursor `.mdc` 规则。 |
 
 ---
 

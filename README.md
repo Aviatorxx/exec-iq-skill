@@ -12,7 +12,7 @@
 
 <p align="center">
   <strong>Stop watching frontier agents click 100 files one by one.</strong><br>
-  A cross-agent <code>SKILL.md</code>, ~220-token always-on rule block, and zero-dependency Python safety toolkit tuned for <strong>GPT-6.3 Astra (Codex)</strong>, <strong>Claude 4.6 (Claude Code)</strong>, <strong>Google Gemini / Antigravity</strong>, <strong>DeepSeek</strong>, <strong>Grok 4</strong>, and <strong>Cursor</strong>.
+  A cross-agent <code>SKILL.md</code>, ~220-token always-on rule block, and zero-dependency Python safety toolkit tuned for <strong>GPT-6.3 Astra (Codex)</strong>, <strong>Claude Opus 5.5 / Sonnet 5.5</strong>, <strong>Gemini 4 (Antigravity)</strong>, <strong>DeepSeek-V4.1</strong>, <strong>Grok 4.7</strong>, and <strong>Cursor</strong>.
 </p>
 
 <p align="center">
@@ -94,17 +94,17 @@ flowchart LR
 
 ---
 
-## Model-Specific Optimizations
+## Model-Specific Optimizations (Dec 2026)
 
-Rather than shipping one bloated legacy prompt that fights modern reasoning models, `exec-iq` aligns with each major model family's official prompting guidance (details in [`references/agent-profiles.md`](skills/exec-iq/references/agent-profiles.md)):
+Rather than shipping one bloated legacy prompt that fights modern reasoning models, `exec-iq` is tuned against each vendor's latest official late-2026 prompting & agent documentation (full citations and links in [`references/agent-profiles.md`](skills/exec-iq/references/agent-profiles.md)):
 
 | Model Family / Harness | Specific Pain Point Addressed | How `exec-iq` Optimizes It |
 | :--- | :--- | :--- |
-| **OpenAI GPT-6.3 Astra** (`Codex` / API) | Broad legacy style rules & forced summaries hurt performance; approval pauses stall batch runs; Computer Use clicks override Shell; sycophancy on challenges. | Aligned with OpenAI's official Astra best practices: **202-char narrow skill description** (resists multi-skill truncation), optional CLI helpers (never forces wrappers), **approach switching on obstacles**, **confirm before substituting deliverables**, **partial-blocker completion**, **evidence-based independent judgment**, and no forced summaries on simple turns. |
-| **Anthropic Claude 4.5 / 4.6** (`Opus 4.6` / `Sonnet 4.6` / `Claude Code`) | Follows instructions literally; degrades when `CLAUDE.md` grows >200 lines or includes redundant "double-check" coaxing; 50–100 single-file `Read`/`Edit` turns bloat context. | **~10-line always-on rule** keeps `CLAUDE.md` ultra-lean; checkable boundaries with clear rationale (*why*); replaces repetitive file loops with one script returning **capped high-signal JSON** + deterministic exit codes (`0`/`2`/`3`). |
-| **Google Gemini 3 / 4** (`Google Antigravity` / `Gemini CLI`) | Oversized always-on rules eat into the rules budget; mixing untrusted tool dumps with system instructions causes drift; visual preview used for static file checks. | Static ~220-token rule in `~/.gemini/GEMINI.md` (**~1% of Antigravity's 20k rules budget**) + lazy `SKILL.md`; clean **CLI-for-structure vs. Preview-for-visuals** boundary; dry-run and root-escape guards. |
-| **DeepSeek** (`V3` / `V3.2` / `R1`) | Manual `"think step-by-step"` CoT coaxing and heavy few-shot templates interfere with native `<think>` reasoning; oversized tool catalogs dilute focus. | **Zero CoT coaxing**, **zero few-shot bloat**, direct outcome + explicit constraint contracts (`--group-regex`, `--keep`, `--verify-links`), and progressive disclosure to defer inactive skill bodies. |
-| **xAI Grok 4 / Grok Code & Cursor** | Mutating system prefixes breaks prompt caching (`prompt_cache_key` / `x-grok-conv-id`); assuming file trees causes edits to miss. | **Stable marked rule block** (`<!-- exec-iq:start/end -->`) preserves prefix prompt-cache hits across turns; single-call `probe` grounds live directory state; stderr-driven root-cause fixing; ready-to-drop Cursor `.mdc` rule. |
+| **OpenAI GPT-6.3 Astra** (`gpt-6.3-astra` / `Codex`) | Long skill descriptions get truncated; duplicate skills in `~/.agents/skills` + deprecated `~/.codex/skills` break `$exec-iq` (`codex-rs` `selection.rs`); tentative pauses after first pass; legacy style/summary rules hurt simple turns. | **202-char narrow skill description**, installs cleanly to `~/.agents/skills` (zero duplicate collision), grants explicit local-workflow autonomy, **switches approach on obstacles**, **confirms before substituting deliverables**, finishes unblocked parts first, enforces **evidence-based independent judgment**, and skips forced summaries on simple turns. |
+| **Anthropic Claude Opus 5.5 / Sonnet 5.5 / Fable 5.2** (`Claude Code`) | Thinking is always on (`medium` default beats Opus 5 `high` in fewer steps); legacy `"think carefully"` or `"print reasoning"` prompts slow turns or trigger `reasoning_extraction` refusals; multi-step runs can end early with text-only status notes (`end_turn`) instead of a tool call. | **Zero CoT coaxing**, **~10-line `CLAUDE.md` footprint**, explicitly prohibits ending a turn just to announce the next routine step, keeps the prefix static to preserve prompt cache & thinking blocks, and pairs strong visual reading with `exec_iq.py assets` + capped JSON outputs. |
+| **Google Gemini 4** (`Carbon` / `Neon` / `Hydrogen` & `3.5 Flash-Lite` / `Antigravity`) | Oversized always-on rules eat into Antigravity's 20k rules budget; excessive tool calls inflate latency; repeating identical failed calls loops instead of adapting. | Uses **~1% of the rules budget** (`~/.gemini/GEMINI.md`) + lazy `SKILL.md`; aligned with Google's official *Risk Assessment* (reads direct, deletes dry-run/`--trash`) and *Intelligent Persistence* (pivot strategy from real `stderr`), with clear **CLI-for-structure vs. Preview-for-visuals** routing. |
+| **DeepSeek-V4.1-Flash-1214 & V4-Pro** (`deepseek-flash`, Dec 14, 2026) | V4.1-Flash-1214 adds native Computer Use (DeepSeek Harness, Codex `@computer`, `dsh` MCP) alongside parallel tool calls (`Terminal-Bench 4.1`), where GUI clicks can easily crowd out faster programmatic loops. | Aligns directly with DeepSeek's official **PTC (Programmatic Tool Calling) mode** recommendation and `defer_loading` guidance—batch deterministic ops in Shell/Python, reserve Computer Use for visual/app-only actions. |
+| **xAI / SpaceXSI Grok 4.7** (`grok-4.7` / `Grok Build`) & **Cursor** | Mutating the system prefix breaks `prompt_cache_key` (`x-grok-conv-id`) cache hits on 500K-context Responses API loops; verbose tool dumps force premature context compaction. | **Immutable marked rule block** (`<!-- exec-iq:start/end -->`) preserves prefix cache hits across append-only turns; capped CLI outputs (`--max-list`) keep long loops clean; ships ready-to-drop Cursor `.mdc` rules. |
 
 ---
 
