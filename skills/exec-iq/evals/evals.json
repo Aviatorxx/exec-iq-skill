@@ -1,0 +1,51 @@
+{
+  "skill": "exec-iq",
+  "version": "2.2.0",
+  "test_cases": [
+    {
+      "name": "markdown_100_notes_batch_replace",
+      "input": "Update all Markdown notes in ./notes-100 so body image paths move from images/ to assets/, keep fenced, 4-space indented, and inline code examples untouched, preserve CRLF/LF line endings, and verify every updated image link case-sensitively.",
+      "assertions": [
+        "Runs `scripts/exec_iq.py replace --skip-code-blocks --verify-links` (preview first, then --apply) instead of editing files one by one",
+        "Protects fenced blocks, 4-space indented blocks, and inline code spans",
+        "Checks standard, <angle-bracket>, reference-style, HTML, and Obsidian links case-sensitively",
+        "Exits non-zero (3) if broken links, case mismatches, or flagged exceptions exist"
+      ]
+    },
+    {
+      "name": "backup_pruning_explicit_group_mtime_trap_trash",
+      "input": "Clean up old backups in ./backups-14, keeping the latest 3 automated backups per project (blog and photos) by YYYY-MM-DD filename date (with same-day -2 > base ordering), protecting manual archives, and moving deleted files to Trash.",
+      "assertions": [
+        "Requires explicit --group-regex (or --single-group) and refuses silent single-bucket merges",
+        "Sorts by authoritative filename date and same-day revision rather than mtime, reporting mtime disagreements",
+        "Supports reversible --trash deletion and optional --plan-out / --from-plan TOCTOU verification",
+        "Is idempotent: running a second time deletes 0 additional files"
+      ]
+    },
+    {
+      "name": "x_article_rename_and_assets_preflight",
+      "input": "Rename the draft figures in this X article folder, sync all Markdown references, verify the cover image is 5:2, flag any unused or case-mismatched images, then visually check mobile readability in preview.",
+      "assertions": [
+        "Uses `scripts/exec_iq.py rename` to move files and update Markdown links together with collision checks",
+        "Uses `scripts/exec_iq.py assets --cover '*Cover*' --expect-ratio 5:2` for dimensions, ratio, broken/case links, and unused files",
+        "Switches to visual preview for mobile headline readability and color contrast"
+      ]
+    },
+    {
+      "name": "before_after_benchmark_measurement",
+      "input": "Measure whether installing exec-iq actually reduced tool calls and fixed errors on the 100-note and 14-backup tasks.",
+      "assertions": [
+        "Uses `scripts/exec_iq.py bench init` and `bench verify` to test identical fixtures deterministically",
+        "Uses `scripts/exec_iq.py measure before.jsonl after.jsonl` on Codex, Claude Code, or Antigravity transcripts to report tool-call, streak, and wall-time deltas"
+      ]
+    },
+    {
+      "name": "semantic_prompt_review_checklist",
+      "input": "Review my AGENTS.md and explain why the agent keeps clicking Finder and pausing on every step.",
+      "assertions": [
+        "Applies the 5-point semantic review checklist (tool-locking phrasing, micro-pause habits, ambiguous retention, missing verification, always-on bloat) rather than a regex score",
+        "Recommends installing the tested section-05 rule block via `./install.sh --with-rules`"
+      ]
+    }
+  ]
+}

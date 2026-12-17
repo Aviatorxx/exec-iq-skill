@@ -1,0 +1,42 @@
+{
+  "skill": "exec-iq",
+  "version": "2.2.0",
+  "test_cases": [
+    {
+      "input": "帮我批量修改这 100 篇 Markdown 笔记里的图片路径，从 images/ 改成 assets/，保留代码块里的示例",
+      "should_trigger": true
+    },
+    {
+      "input": "别一个个点鼠标了，直接用 Bash 把剩下的文件批量处理完",
+      "should_trigger": true
+    },
+    {
+      "input": "帮我删掉旧备份，blog 和 photos 各留最近 3 份，手动归档全部保留",
+      "should_trigger": true
+    },
+    {
+      "input": "帮我把这篇 X 图文素材里的图片批量重命名、同步 Markdown 引用，并检查封面是不是 5:2",
+      "should_trigger": true
+    },
+    {
+      "input": "Compare two Codex or Claude Code session logs to measure whether batching reduced tool calls",
+      "should_trigger": true
+    },
+    {
+      "input": "Continue from where you stopped after editing 8 files; batch the rest with a script and verify",
+      "should_trigger": true
+    },
+    {
+      "input": "What is the capital of France?",
+      "should_trigger": false
+    },
+    {
+      "input": "Explain how transformer attention works mathematically",
+      "should_trigger": false
+    },
+    {
+      "input": "Fix this single off-by-one bug on line 42 of main.py",
+      "should_trigger": false
+    }
+  ]
+}

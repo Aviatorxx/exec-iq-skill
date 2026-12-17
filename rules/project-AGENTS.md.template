@@ -1,0 +1,20 @@
+# Project Agent Conventions (Template)
+# Copy this file to your repository root as `AGENTS.md` (or `GEMINI.md` / `CLAUDE.md`)
+# and fill in your project-specific paths, naming rules, and verification commands.
+
+## Directories & Assets
+- Source documents: `./docs` (or `./articles`)
+- Image assets directory: `./assets`
+- Cover image convention: `*Cover*` with aspect ratio `5:2` (verify via `exec_iq.py assets`)
+
+## Backup & Retention Policy
+- Backup directory: `./backups`
+- Group naming pattern: `^(?P<group>[a-zA-Z0-9_-]+)-\d{4}-\d{2}-\d{2}`
+- Authoritative date: filename `YYYY-MM-DD` (never `mtime`)
+- Protected files (never delete): `manual|archive|golden`
+- Retention count: keep latest `3` per group, move pruned files to Trash (`--trash`)
+
+## Build & Verification Commands
+- Unit tests: `python3 -m unittest discover -s tests -v`
+- Asset preflight: `python3 "$CLI" assets . --cover "*Cover*" --expect-ratio 5:2`
+- Always verify with real command output before reporting completion.
