@@ -158,21 +158,20 @@ def _has_special_chars(name: str) -> bool:
 
 
 def _check_path_case_sensitive(candidate: Path) -> Tuple[bool, Optional[str]]:
-    """Verify candidate exists with exact segment casing even on case-insensitive APFS/HFS+.
+    """Verify candidate exists with exact segment casing on both case-insensitive (macOS) and case-sensitive (Linux) filesystems.
 
     Returns:
       (True, None)                     if exact case exists on disk
       (False, actual_rel_or_abs_path)  if exists on disk only with different casing
       (False, None)                    if path does not exist at all
     """
-    if not candidate.exists():
-        return False, None
-    # Walk from filesystem anchor down each component comparing against os.listdir
     abs_path = Path(os.path.normpath(str(candidate)))
     parts = abs_path.parts
     if not parts:
         return False, None
     cur = Path(parts[0])
+    if not cur.exists():
+        return False, None
     mismatched = False
     for seg in parts[1:]:
         try:
