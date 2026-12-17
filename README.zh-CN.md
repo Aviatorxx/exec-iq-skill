@@ -1,63 +1,131 @@
-# Exec-IQ (`exec-iq-skill`) — 跨平台 AI Agent 执行增智套件
+<h1 align="center">
+  <img src="docs/assets/banner.svg" width="1120" alt="Exec-IQ — 让脚本去循环，让 Agent 处理例外">
+</h1>
 
-**让脚本去循环，让 Agent 处理例外。**
+<p align="center">
+  <a href="https://github.com/Aviatorxx/exec-iq-skill/actions/workflows/tests.yml"><img src="https://github.com/Aviatorxx/exec-iq-skill/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/Aviatorxx/exec-iq-skill/releases/latest"><img src="https://img.shields.io/github/v/release/Aviatorxx/exec-iq-skill?color=38bdf8&label=release" alt="Latest Release"></a>
+  <a href="https://agentskills.io"><img src="https://img.shields.io/badge/Agent%20Skills-SKILL.md-6366f1" alt="Agent Skills Spec"></a>
+  <img src="https://img.shields.io/badge/python-3.9%2B%20零第三方依赖-34d399" alt="Zero Dependencies">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-64748b" alt="MIT License"></a>
+</p>
 
-面向 **OpenAI Codex（GPT-6.3 Astra）**、**Google Antigravity（Muse / Neon）**、**Claude Code** 与 **Cursor** 的标准 [Agent Skill (`SKILL.md`)](https://agentskills.io) + 常驻极简规则 + 零依赖 Python 批处理与实测工具箱。
+<p align="center">
+  <strong>让脚本去循环，让 Agent 处理例外。</strong><br>
+  面向 <strong>Codex（GPT-6.3 Astra）</strong>、<strong>Google Antigravity</strong>、<strong>Claude Code</strong> 与 <strong>Cursor</strong> 的跨平台 <code>SKILL.md</code>、约 220 tokens 超轻量常驻规则，以及零依赖 Python 安全工具箱。
+</p>
 
-[English README](./README.md) · [安全与防误删设计 (SECURITY.md)](./SECURITY.md) · [更新日志 (CHANGELOG.md)](./CHANGELOG.md)
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#快速开始">快速开始</a> · <a href="#为什么拆成两层">双层架构</a> · <a href="#直接这样吩咐-agent">用法示例</a> · <a href="#可选的零依赖工具箱">CLI 工具箱</a> · <a href="#用数据对比优化前后">前后量化对比</a> · <a href="SECURITY.md">安全设计</a>
+</p>
 
 ---
 
-## 为什么要做 Exec-IQ？
+## 快速开始
 
-前沿多模态 Agent 明明能跑 Bash、又能操作界面，实战中却常出现令人着急的“降智表现”：一个个点开 100 个文件、哪怕用了 Bash 也 1 个文件调 1 次工具、按失真的 `mtime` 删错旧备份、沿用旧提示词每步停顿请示，或者把整屏原始日志灌进上下文导致越跑越笨。
-
-因为按需 Skill 只有在模型已经意识到“这是批处理”之后才会加载，**`exec-iq` 采用双层联动设计**：
-
-1. **常驻规则层（`--with-rules`，约 375 字 / ~220 tokens）**：以实测文章第 05 节为核心，通过 `<!-- exec-iq:start -->` ... `<!-- exec-iq:end -->` 标记安全写入 `~/.codex/AGENTS.md`、`~/.gemini/GEMINI.md`、`~/.claude/CLAUDE.md`，不改动你原有的任何配置。覆盖脚本优先批处理、CLI↔界面混合路由、清晰的自治权限边界、按真实 `stderr` 排错、精简上下文与改动克制。
-2. **按需 Skill + 零依赖工具箱（`skills/exec-iq/scripts/exec_iq.py`）**：Python 3.9+ 标准库零外部依赖；所有变更默认仅预览（加 `--apply` 执行）；严格区分退出码（`0` 通过、`2` 参数/分组缺失/碰撞/非幂等/计划漂移拦截、`3` 存在例外/断链/大小写不匹配或校验未通过）。
-
-> **路径对不对，查文件；图片好不好看，开预览。**
-
----
-
-## 一键安装
+三行命令同时装好**按需 Skill** 与**超轻量常驻规则**（零 Node.js、零 `pip` 依赖）：
 
 ```bash
 git clone https://github.com/Aviatorxx/exec-iq-skill.git
 cd exec-iq-skill
+./install.sh --with-rules
+```
 
-# 1. 安全预览（不改任何文件）
+也可以通过通用 Agent Skills CLI 安装技能包：
+
+```bash
+npx skills add Aviatorxx/exec-iq-skill
+```
+
+<details>
+<summary>更多安装选项（安全预览、英文规则、指定平台、干净卸载）</summary>
+
+```bash
+# 先预览所有软链和规则改动，不碰任何文件
 ./install.sh --with-rules --dry-run
 
-# 2. 安装 Skill 到已验证目录（~/.agents/skills, ~/.gemini/config/skills, ~/.claude/skills, ~/.cursor/skills）
-#    同时向 ~/.codex/AGENTS.md、~/.gemini/GEMINI.md、~/.claude/CLAUDE.md 写入带标记的常驻规则块
-./install.sh --with-rules
-
-# 如需英文版常驻规则：
+# 使用英文版常驻规则（默认为中文原文实测版）
 ./install.sh --with-rules --rule-lang en
 
-# 3. 干净卸载（移除软链、隐藏目录归档副本、精准移除带标记的规则块）
+# 仅安装到指定平台（Codex 默认读取 ~/.agents/skills，无需重复安装到 ~/.codex/skills）
+./install.sh --target agents,antigravity,claude,cursor --with-rules
+
+# 干净卸载：移除软链、隐藏目录归档受管副本、精准移除 <!-- exec-iq:start/end --> 标记块，绝不碰你原本的规则
 ./install.sh --with-rules --uninstall
 ```
 
-> **提示**：Codex 官方读取 `~/.agents/skills`，默认不同时写入 `~/.codex/skills` 避免重复加载（如需可显式传 `--target codex`）。项目专属目录与备份规则可复制 [rules/project-AGENTS.md.template](./rules/project-AGENTS.md.template) 到仓库根目录作为 `AGENTS.md`。
+- **默认验证过的 Skill 路径**：`~/.agents/skills/exec-iq`（Codex / 通用）、`~/.gemini/config/skills/exec-iq`（Google Antigravity）、`~/.claude/skills/exec-iq`（Claude Code）、`~/.cursor/skills/exec-iq`（Cursor）。
+- **常驻规则写入目标（`--with-rules`）**：`~/.codex/AGENTS.md`、`~/.gemini/GEMINI.md`、`~/.claude/CLAUDE.md`。
+- **仓库级项目规范**：可复制 [`rules/project-AGENTS.md.template`](rules/project-AGENTS.md.template) 到你的项目根目录作为 `AGENTS.md`。
+
+</details>
 
 ---
 
-## 内置零依赖命令行 (`scripts/exec_iq.py`)
+## 为什么拆成两层？
+
+只装一个按需 Skill 往往太晚——等模型已经开始在访达里一个个点文件时，Skill 还没触发；反过来，如果把两千字操作手册全塞进 `AGENTS.md`，又会稀释上下文、拖慢日常推理。
+
+`exec-iq` 把职责拆成两层，**普通任务几乎零开销，批量与工程任务自动提速且可核验**：
+
+```mermaid
+flowchart LR
+    U["用户任务"] --> R["第一层：常驻微规则 (~220 tokens)<br/>AGENTS.md / GEMINI.md / CLAUDE.md"]
+    R -->|"日常问答 / 单文件编辑"| N["原生推理<br/>(不触发 Skill，零负担)"]
+    R -->|"批量改文件 / 清理备份 / 配图核验 / 点鼠标循环"| S["第二层：按需 SKILL.md<br/>(窄触发，不强迫套壳)"]
+    S -->|"简单自定义批处理"| B["原生 Bash / Python"]
+    S -->|"高风险 / 易踩坑场景"| C["可选 exec_iq.py<br/>(默认预览 · 护代码块 · 废纸篓 · 计划锁)"]
+    B --> V["需要看视觉或交互？"]
+    C --> V
+    V -->|"是"| G["主动切到预览 / 界面<br/>核对完切回 CLI"]
+    V -->|"否"| D["精炼统计 + 验证结果 + 例外 (file:line)"]
+```
+
+### 启用前后对比
+
+| 常见翻车场景 | 未使用 `exec-iq` | 使用 `exec-iq` 之后 |
+| :--- | :--- | :--- |
+| **批量改 100 篇笔记配图路径** | 在访达里一个个点，或跑 100 轮单文件调用；误改代码示例、破坏 CRLF | 单次脚本或 `exec_iq.py replace`：**0.23 秒**完成，保护围栏/4空格缩进/行内代码，区分大小写核验 5 种链接 |
+| **清理旧备份** | 按失真的 `mtime` 排序删错新备份，或把不同项目混进同一组误删 | 强制显式 `--group-regex` 分组、按文件名日期+同日自然序号排序，自动预警 `mtime` 冲突，支持 `--trash` 可撤回 |
+| **中途接手已改了一半的任务** | 推倒重来，或对 `images/ → images/v2/` 重复叠加成 `images/v2/v2/` | 先读回磁盘现场跳过已完成文件；默认拦截非幂等替换，提示用负向前瞻正则 |
+| **X / Markdown 图文发布前检查** | 手动改名漏改链接，或只看文件不看排版效果 | 代码两阶段安全改名 + `5:2` 封面尺寸与冗余图秒检（`3.55 ms`）；再切界面预览核对手机可读性与配色 |
+| **前沿模型「降智 / 停顿」** | 沿用旧提示词每步停顿请示、整屏日志灌满上下文、顺手过度重构 | 清晰本地自治边界、按真实 `stderr` 排错、输出聚合摘要、只改目标相关范围 |
+
+---
+
+## 直接这样吩咐 Agent
+
+装好后，直接交代**目标目录与结果**，不用替它指定去点哪个界面：
+
+- **批量改 Markdown 引用**：「把 `./notes` 下正文里的图片路径从 `images/` 改成 `assets/`，保留代码示例里的旧写法，区分大小写核对全部本地图片是否存在，拿不准的按 `文件:行号` 列出来。」
+- **安全清理旧备份**：「清理 `./backups`，按 `blog` 和 `photos` 分组，以文件名里的 `YYYY-MM-DD` 为准每组留最新 3 份，手动归档全保留，先预览再把旧文件移到废纸篓。」
+- **中途抢救点鼠标循环**：「接着当前磁盘进度做，跳过已经改好的文件，把剩下规则相同的合并成一次脚本批处理并核对结果。」
+- **X 图文发布前体检**：「把 `./article/assets` 里的 `draft-*` 批量改成 `fig-*` 并同步 Markdown 引用，检查封面是不是 `5:2`、有没有断链或未引用的图，再打开预览看看手机端标题够不够醒目。」
+
+---
+
+## 可选的零依赖工具箱
+
+原生 Bash / Python 始终是一等公民；当你需要内置防呆与核验能力时，可以直接调用 [`skills/exec-iq/scripts/exec_iq.py`](skills/exec-iq/scripts/exec_iq.py)。所有写入/删除命令默认仅预览（加 `--apply` 生效），退出码严格区分：`0` 干净通过、`2` 参数/分组缺失/碰撞/非幂等/计划漂移拦截、`3` 存在例外/断链/大小写不匹配或校验未通过。
+
+| 子命令 | 用途 | 核心安全设计 |
+| :--- | :--- | :--- |
+| `probe` | 单次探查目录结构、特殊文件名与可用工具 | 自动预警中文/空格文件名；支持 `--skip-code-blocks` 过滤纯代码块命中 |
+| `replace` | 批量文本 / Markdown 替换 | 保 CRLF/LF；护围栏、4空格缩进与行内代码；区分大小写核验 5 种链接；拦截非幂等叠加；支持 SHA-256 计划锁 |
+| `prune` | 按分组留存清理旧备份 | 拒绝无分组静默混删；同日多份自然排序（`-17-10 > -17-2 > -17-full > -17`）；`mtime` 冲突预警；支持 `--trash` |
+| `rename` | 批量改素材名 + 同步 Markdown 引用 | 全量两阶段临时名中转带回滚（`1→2, 2→3` 链式改名绝不覆盖丢图）；单趟整目标解析（`01.png` 绝不误伤 `101.png`） |
+| `assets` | 图文发布前配图体检 | 纯 Python/`sips` 像素尺寸、封面比例校验（如 `5:2`）、断链/大小写不匹配与未引用冗余图检测 |
+| `bench` | 基准测试集生成与自动验收 | `--variant unseen` 泛化测试集；`.exec-iq-bench-fixture` 标记保护防止 `--force` 误删真实目录 |
+| `measure` | 真实会话日志效率对比 | 自动解析 Codex、Claude Code（按 `message.id` 去重 + 含缓存 Token）与 Antigravity JSONL 日志 |
+| `snippet` | 导出超轻量常驻规则块 | 支持 `zh` / `en` / `bilingual`、`--marked` 与 Cursor `.mdc` 格式 |
+
+<details>
+<summary>常用命令行示例（复制即用）</summary>
 
 ```bash
 CLI="skills/exec-iq/scripts/exec_iq.py"
 
-# 1. 单次探查目录、中文/空格文件名与可用 CLI 工具
-python3 "$CLI" probe ./notes --glob "*.md"
-
-# 2. 批量替换
-#    - 保留 CRLF/LF；保护围栏、4空格缩进与行内代码
-#    - 自动拦截非幂等替换（如 images/ -> images/v2/），避免恢复时叠加成 images/v2/v2/
-#    - 区分大小写校验标准、尖括号 <path>、引用式 [ref]:、HTML 与 Obsidian 链接
-#    - 支持 SHA-256 计划锁 (--plan-out / --from-plan) 防预览到执行期间文件漂移
+# 1. 保护代码块 + 计划锁 + 区分大小写链接校验的批量替换
 python3 "$CLI" replace ./notes --glob "*.md" \
   --find "images/" --replace "assets/" \
   --skip-code-blocks --verify-links --plan-out /tmp/rep.plan.json
@@ -65,35 +133,47 @@ python3 "$CLI" replace ./notes --glob "*.md" \
   --find "images/" --replace "assets/" \
   --skip-code-blocks --verify-links --from-plan /tmp/rep.plan.json --apply
 
-# 3. 安全分组清理旧备份
-#    - 强制显式 --group-regex 或 --single-group，拒绝静默混组删错
-#    - 按文件名日期 + 同日自然序号排序（-17-10 > -17-2 > -17-full > -17）
-#    - 自动预警 mtime 陷阱，支持 --trash 移入废纸篓可撤回
+# 2. 按分组与文件名日期清理旧备份并移入废纸篓（默认仅预览，确认后加 --apply）
 python3 "$CLI" prune ./backups --glob "*.zip" \
   --group-regex '^(?P<group>[a-zA-Z0-9_-]+)-\d{4}-\d{2}-\d{2}' \
   --protect-regex 'manual|archive' --keep 3 --trash
 
-# 4. X 图文高频：批量重命名素材 + 单趟同步 Markdown 引用
-#    - 两阶段临时名中转：1.png->2.png & 2.png->3.png 链式重命名绝不覆盖丢文件
-#    - 整目标链接解析：01.png->cover.png 绝不误伤 101.png
-python3 "$CLI" rename ./article/assets --docs-dir ./article --find "draft-" --replace "fig-"
+# 3. 链式安全的批量改名 + 单趟同步 Markdown 引用
+python3 "$CLI" rename ./article/assets --docs-dir ./article --map ./rename_map.json --apply
 
-# 5. X 图文发布前配图体检（像素尺寸、5:2 封面比例、断链/大小写不匹配、未引用冗余图）
+# 4. X 图文配图发布前体检（5:2 封面、断链、大小写、未引用图）
 python3 "$CLI" assets ./article --cover "*Cover*" --expect-ratio 5:2
+```
 
-# 6. 量化“增智”前后效果
-#    - --variant unseen 生成 SKILL.md 示例之外的泛化测试集
-#    - 解析 Codex、Claude Code（按 message.id 去重 + 含 cache token）与 Antigravity JSONL 日志
-python3 "$CLI" bench init /tmp/bench-unseen --variant unseen
-python3 "$CLI" bench verify /tmp/bench-unseen
+</details>
+
+---
+
+## 用数据对比优化前后
+
+不用凭感觉判断“到底有没有变聪明”——用未在 `SKILL.md` 示例中出现过的 **泛化测试集** 跑一遍前后对比，再直接解析真实会话日志：
+
+```bash
+CLI="skills/exec-iq/scripts/exec_iq.py"
+
+# 1. 生成两份完全一致的泛化测试目录（docs-80 + archives-14）
+python3 "$CLI" bench init /tmp/bench-before --variant unseen
+python3 "$CLI" bench init /tmp/bench-after --variant unseen
+
+# 2. 在相同模型和推理设置下分别运行，自动验收终态
+python3 "$CLI" bench verify /tmp/bench-before
+python3 "$CLI" bench verify /tmp/bench-after
+
+# 3. 直接对比 Codex / Claude Code / Antigravity 会话日志的工具调用、同类连击与耗时
 python3 "$CLI" measure /path/to/before.jsonl /path/to/after.jsonl
 ```
 
 ---
 
-## 运行完整测试
+## 研究依据与安全保障
 
-包含 17 项单元与回归测试（含 GitHub Actions Ubuntu + macOS × Python 3.9/3.11/3.13 CI）：
+- **研究与实证基础**：结合实测数据与前沿文献——*CodeAct*（ICML 2024）、*CoAct-1*（ICLR 2026）、*Screenshots or Tools?*（`arXiv:2608.03327`）、Anthropic Advanced Tool Use / PTC，以及 OpenAI GPT-6.3 Astra 与 Computer Use 指南。详见 [`references/research-basis.md`](skills/exec-iq/references/research-basis.md)。
+- **安全与跨平台 CI**：纯离线、零外部依赖，17 项单元与回归测试在 **Ubuntu（Python 3.11–3.13）** 与 **macOS（Python 3.9–3.13）** 全绿通过。详见 [`SECURITY.md`](SECURITY.md)。
 
 ```bash
 python3 -m unittest discover -s tests -v
